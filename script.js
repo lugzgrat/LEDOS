@@ -327,6 +327,14 @@ function showCategories() {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+const deletedProductIds = JSON.parse(
+  localStorage.getItem("ledosDeletedProducts") || "[]"
+).map(String);
+
+products = products.filter(
+  product => !deletedProductIds.includes(String(product.id))
+);
+
 function renderProducts() {
   if (!activeCategory) return;
 
