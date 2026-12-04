@@ -275,10 +275,6 @@ function renderProducts() {
   ${product.sellingPrice != null
     ? money(product.sellingPrice)
     : product.priceLabel}
-  <span class="pending">
-   
-    }
-  </span>
 </div>
 
               ${product.prescription
