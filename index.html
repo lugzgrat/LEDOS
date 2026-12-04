@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Browse the LEDOS MEDICAL CENTRE LIMITED medicine catalogue in Kampala, Uganda.">
+  <title>LEDOS MEDICAL CENTRE LIMITED | Pharmacy</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="index.html" aria-label="LEDOS home">
+    <span class="brand-mark">L+</span>
+    <span class="brand-text">LEDOS <small>MEDICAL CENTRE LIMITED</small></span>
+  </a>
+  <div class="header-tools">
+    <label class="search-wrap"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Search medicines..." aria-label="Search medicines"></label>
+    <button class="cart-button" id="openCart" type="button">Cart <span id="cartCount">0</span></button>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <section id="homeView">
+    <div class="page-heading">
+      <p class="eyebrow">LEDOS PHARMACY CATALOGUE</p>
+      <h1>Medicine categories</h1>
+      <p>Select a category to view its products.</p>
+    </div>
+    <div class="category-grid" id="categoryGrid"></div>
+  </section>
+
+  <section id="productsView" class="hidden" aria-live="polite">
+    <div class="listing-top">
+      <button class="back-button" id="backToCategories" type="button">← All categories</button>
+      <div class="page-heading listing-heading">
+        <p class="eyebrow">LEDOS PRODUCT CATALOGUE</p>
+        <h1 id="categoryTitle">Products</h1>
+        <p id="categoryDescription"></p>
+      </div>
+    </div>
+    <div class="listing-tools">
+      <p id="productCount"></p>
+      <label class="sort-wrap">Sort:
+        <select id="sortProducts">
+          <option value="az">Name A–Z</option>
+          <option value="za">Name Z–A</option>
+        </select>
+      </label>
+    </div>
+    <div id="productGrid" class="product-grid"></div>
+    <p class="pharmacy-note">Product details, stock and prices must be confirmed by LEDOS. Prescription medicines require a valid prescription and pharmacist review. Substitutions require pharmacist approval.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div>
+  <strong>LEDOS MEDICAL CENTRE LIMITED</strong>
+  <span>P.O. Box 9152, Kampala (U), Rubaga Road, opposite Wampamba's Garage.</span>
+</div>
+
+  <div class="footer-contacts"><a href="tel:+256200909828">+256 200 909 828</a><a href="tel:+256772093889">+256 772 093 889</a></div>
+  <small>© <span id="year"></span> LEDOS MEDICAL CENTRE LIMITED</small>
+</footer>
+
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="cart-drawer" id="cartDrawer" aria-label="Shopping cart">
+  <div class="drawer-head"><h2>Your cart</h2><button id="closeCart" class="icon-button" type="button">×</button></div>
+  <div id="cartItems" class="cart-items"></div>
+  <div class="cart-total"><span>Estimated total</span><strong id="cartTotal">UGX 0</strong></div>
+  <p class="small-note">Prices marked pending are not included in the estimate. LEDOS must confirm final prices and availability.</p>
+  <button id="checkoutButton" class="primary-button full" type="button">Continue to checkout</button>
+</aside>
+
+<div class="modal-backdrop" id="checkoutModal">
+  <form id="checkoutForm" class="modal">
+    <div class="drawer-head"><h2>Order request</h2><button type="button" id="closeCheckout" class="icon-button">×</button></div>
+    <p class="small-note">This prototype saves the request in this browser only; it does not send it to the pharmacy.</p>
+    <label>Full name<input name="customerName" required></label>
+    <label>Phone number<input name="phone" type="tel" required placeholder="+256..."></label>
+    <label>Delivery area / collection preference<input name="location" required></label>
+    <label>Additional notes<textarea name="notes" rows="3"></textarea></label>
+    <button class="primary-button full" type="submit">Prepare order request</button>
+    <div id="checkoutResult" class="result-message" aria-live="polite"></div>
+  </form>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
