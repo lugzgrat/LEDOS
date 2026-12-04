@@ -1,51 +1,654 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LEDOS | Admin Dashboard</title>
+
 <style>
-:root{--green:#147a43;--dark:#123b2a;--line:#dce8df;--muted:#647568;--bg:#f4f8f5}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#203329;font:15px Arial,sans-serif}.top{background:white;border-bottom:1px solid var(--line);padding:16px 4%;display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:800;color:var(--dark);font-size:20px}.brand small{display:block;font-size:10px;letter-spacing:1px}.top a{color:var(--green);font-weight:bold;text-decoration:none}.wrap{max-width:1250px;margin:28px auto;padding:0 18px}.notice{background:#fff4d8;border:1px solid #ead8a8;border-radius:10px;padding:14px;line-height:1.5;color:#6b501b}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.stat,.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:18px}.stat strong{font-size:25px;color:var(--green);display:block;margin-top:7px}.layout{display:grid;grid-template-columns:360px 1fr;gap:16px}.panel h2{margin:0 0 14px;font-size:19px}.field{display:block;margin:11px 0;font-size:13px;font-weight:bold}.field input,.field select,.field textarea{width:100%;padding:10px;border:1px solid #cbd9cf;border-radius:7px;margin-top:5px;font:inherit}.btn{border:0;border-radius:7px;padding:10px 14px;background:var(--green);color:white;font-weight:bold;cursor:pointer}.btn.secondary{background:white;border:1px solid var(--green);color:var(--green)}.btn.danger{background:#a33131}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);white-space:nowrap}th{background:#f4f8f5}.muted{color:var(--muted);font-size:12px}.orders{margin-top:18px}.order{border-bottom:1px solid var(--line);padding:12px 0}.status{font-weight:bold;color:#805b12}@media(max-width:850px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}
-</style></head>
+:root {
+  --green:#147a43;
+  --dark:#123b2a;
+  --line:#dce8df;
+  --muted:#647568;
+  --bg:#f4f8f5;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:#203329;
+  font:15px Arial,sans-serif;
+}
+
+.top {
+  background:white;
+  border-bottom:1px solid var(--line);
+  padding:16px 4%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+
+.brand {
+  font-weight:800;
+  color:var(--dark);
+  font-size:20px;
+}
+
+.brand small {
+  display:block;
+  font-size:10px;
+  letter-spacing:1px;
+}
+
+.top a {
+  color:var(--green);
+  font-weight:bold;
+  text-decoration:none;
+}
+
+.wrap {
+  max-width:1250px;
+  margin:28px auto;
+  padding:0 18px;
+}
+
+.notice {
+  background:#fff4d8;
+  border:1px solid #ead8a8;
+  border-radius:10px;
+  padding:14px;
+  line-height:1.5;
+  color:#6b501b;
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin:18px 0;
+}
+
+.stat,.panel {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:18px;
+}
+
+.stat strong {
+  font-size:25px;
+  color:var(--green);
+  display:block;
+  margin-top:7px;
+}
+
+.layout {
+  display:grid;
+  grid-template-columns:360px 1fr;
+  gap:16px;
+}
+
+.panel h2 {
+  margin:0 0 14px;
+  font-size:19px;
+}
+
+.field {
+  display:block;
+  margin:11px 0;
+  font-size:13px;
+  font-weight:bold;
+}
+
+.field input,.field select,.field textarea {
+  width:100%;
+  padding:10px;
+  border:1px solid #cbd9cf;
+  border-radius:7px;
+  margin-top:5px;
+  font:inherit;
+}
+
+.btn {
+  border:0;
+  border-radius:7px;
+  padding:10px 14px;
+  background:var(--green);
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.btn.secondary {
+  background:white;
+  border:1px solid var(--green);
+  color:var(--green);
+}
+
+.btn.danger {
+  background:#a33131;
+}
+
+.actions {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+
+.table-wrap {
+  overflow:auto;
+}
+
+table {
+  border-collapse:collapse;
+  width:100%;
+  font-size:13px;
+}
+
+th,td {
+  text-align:left;
+  padding:11px;
+  border-bottom:1px solid var(--line);
+  white-space:nowrap;
+}
+
+th {
+  background:#f4f8f5;
+}
+
+.muted {
+  color:var(--muted);
+  font-size:12px;
+}
+
+.orders {
+  margin-top:18px;
+}
+
+.order {
+  border-bottom:1px solid var(--line);
+  padding:12px 0;
+}
+
+.status {
+  font-weight:bold;
+  color:#805b12;
+}
+
+@media(max-width:850px) {
+  .layout { grid-template-columns:1fr; }
+  .stats { grid-template-columns:1fr; }
+  .top {
+    align-items:flex-start;
+    flex-direction:column;
+  }
+}
+</style>
+</head>
+
 <body>
-<header class="top"><div class="brand">LEDOS <small>MEDICAL CENTRE LIMITED · ADMIN</small></div><a href="index.html">View customer website ↗</a></header>
+
+<header class="top">
+  <div class="brand">
+    LEDOS
+    <small>MEDICAL CENTRE LIMITED · ADMIN</small>
+  </div>
+  <a href="index.html">View customer website ↗</a>
+</header>
+
 <main class="wrap">
+
 <h1>Pharmacy administration</h1>
-<p class="notice"><b>Development mode:</b> This dashboard stores changes only in this browser. It has no secure administrator login or shared database yet. Orders placed on another device will not appear here. Do not enter patient medical details or rely on this prototype for dispensing decisions.</p>
-<div class="stats"><div class="stat">Catalogue products<strong id="totalProducts">0</strong></div><div class="stat">Categories<strong id="totalCategories">8</strong></div><div class="stat">Saved order requests<strong id="totalOrders">0</strong></div></div>
-<div class="layout">
-<section class="panel"><h2 id="formHeading">Edit catalogue product</h2><p class="muted">Choose a product from the list, then update its details.</p>
-<form id="productForm">
-<input type="hidden" id="productId">
-<label class="field">Product / brand name<input id="name" required></label>
-<label class="field">Category<select id="category"></select></label>
-<label class="field">Active ingredient<input id="ingredient"></label>
-<label class="field">Strength, pack size and description<textarea id="description" rows="3"></textarea></label>
-<label class="field">Manufacturer price (UGX)<input id="manufacturerPrice" type="number" min="0" placeholder="Leave blank if not verified"></label>
-<label class="field">LEDOS selling price (UGX)<input id="sellingPrice" type="number" min="0" placeholder="Leave blank until confirmed"></label>
-<label class="field">Stock status<select id="stock"><option>Pending verification</option><option>In stock</option><option>Out of stock</option></select></label>
-<label class="field">Packaging image path<input id="image" placeholder="images/category/product.jpg"></label>
-<div class="actions"><button class="btn" type="submit">Save product changes</button><button class="btn secondary" type="button" id="resetForm">Clear form</button></div>
-</form></section>
-<section class="panel"><h2>Product catalogue</h2><label class="field">Filter products<input id="filter" type="search" placeholder="Search name, ingredient or category"></label><div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Manufacturer</th><th>Selling price</th><th>Stock</th><th>Action</th></tr></thead><tbody id="productRows"></tbody></table></div><p class="muted">Prices remain pending until verified. Editing here updates the storefront only in this same browser after the storefront script has been updated.</p></section>
+
+<p class="notice">
+  <b>Development mode:</b>
+  This dashboard stores changes only in this browser.
+  It has no secure administrator login or shared database yet.
+  Orders placed on another device will not appear here.
+  Do not enter patient medical details or rely on this prototype
+  for dispensing decisions.
+</p>
+
+<div class="stats">
+  <div class="stat">
+    Catalogue products
+    <strong id="totalProducts">0</strong>
+  </div>
+
+  <div class="stat">
+    Categories
+    <strong id="totalCategories">8</strong>
+  </div>
+
+  <div class="stat">
+    Saved order requests
+    <strong id="totalOrders">0</strong>
+  </div>
 </div>
-<section class="panel orders"><h2>Customer order requests</h2><div id="ordersList" class="muted">No requests saved in this browser.</div></section>
+
+<div class="layout">
+
+<section class="panel">
+
+<h2 id="formHeading">Edit catalogue product</h2>
+
+<p class="muted">
+  Choose a product from the list, then update its details.
+</p>
+
+<form id="productForm">
+
+<input type="hidden" id="productId">
+
+<label class="field">
+  Product / brand name
+  <input id="name" required>
+</label>
+
+<label class="field">
+  Category
+  <select id="category"></select>
+</label>
+
+<label class="field">
+  Active ingredient
+  <input id="ingredient">
+</label>
+
+<label class="field">
+  Strength, pack size and description
+  <textarea id="description" rows="3"></textarea>
+</label>
+
+<label class="field">
+  Manufacturer price (UGX)
+  <input id="manufacturerPrice" type="number" min="0"
+  placeholder="Leave blank if not verified">
+</label>
+
+<label class="field">
+  LEDOS selling price (UGX)
+  <input id="sellingPrice" type="number" min="0"
+  placeholder="Leave blank until confirmed">
+</label>
+
+<label class="field">
+  Stock status
+  <select id="stock">
+    <option>Pending verification</option>
+    <option>In stock</option>
+    <option>Out of stock</option>
+  </select>
+</label>
+
+<label class="field">
+  Packaging image path
+  <input id="image" placeholder="images/category/product.jpg">
+</label>
+
+<div class="actions">
+  <button class="btn" type="submit">Save product changes</button>
+  <button class="btn secondary" type="button" id="resetForm">
+    Clear form
+  </button>
+</div>
+
+</form>
+</section>
+
+<section class="panel">
+
+<h2>Product catalogue</h2>
+
+<label class="field">
+  Filter products
+  <input id="filter" type="search"
+  placeholder="Search name, ingredient or category">
+</label>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+  <th>Product</th>
+  <th>Category</th>
+  <th>Manufacturer</th>
+  <th>Selling price</th>
+  <th>Stock</th>
+  <th>Action</th>
+</tr>
+</thead>
+
+<tbody id="productRows"></tbody>
+</table>
+</div>
+
+<p class="muted">
+  Prices remain pending until verified.
+  Editing and deleting here updates this browser's catalogue.
+</p>
+
+</section>
+</div>
+
+<section class="panel orders">
+<h2>Customer order requests</h2>
+<div id="ordersList" class="muted">
+  No requests saved in this browser.
+</div>
+</section>
+
 </main>
+
 <script>
-const categories=[['pain-relief','Pain relief'],['antibiotics','Antibiotics'],['vitamins','Vitamins & supplements'],['cold-and-flu','Cold & flu'],['digestive-health','Digestive health'],['skin-care','Skin care'],['mother-and-baby','Mother & baby'],['first-aid','First aid']];
-const $=id=>document.getElementById(id);const money=n=>n===null||n===''||n===undefined?'Pending':'UGX '+Number(n).toLocaleString('en-UG');
-let base=[];let overrides={};
-try{base=JSON.parse(localStorage.getItem('ledosBaseCatalogue')||'[]');}catch(e){base=[];}
-try{overrides=JSON.parse(localStorage.getItem('ledosProductOverrides')||'{}');}catch(e){overrides={};}
-let products=base.map(p=>({...p,...(overrides[String(p.id)]||{})}));
-$('category').innerHTML=categories.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
-function save(){localStorage.setItem('ledosProductOverrides',JSON.stringify(overrides));products=base.map(p=>({...p,...(overrides[String(p.id)]||{})}));render();}
-function render(){const q=$('filter').value.toLowerCase();const shown=products.filter(p=>[p.name,p.ingredient,p.category].join(' ').toLowerCase().includes(q));$('totalProducts').textContent=products.length;$('totalCategories').textContent=categories.length;let orders=[];try{orders=JSON.parse(localStorage.getItem('ledosOrders')||'[]');}catch(e){}$('totalOrders').textContent=orders.length;
-$('productRows').innerHTML=shown.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc((categories.find(c=>c[0]===p.category)||[])[1]||p.category)}</td><td>${money(p.manufacturerPrice)}</td><td>${money(p.sellingPrice??p.price)}</td><td>${esc(p.stock||'Pending verification')}</td><td><button class="btn secondary" onclick="editProduct(${p.id})">Edit</button></td></tr>`).join('');
-$('ordersList').innerHTML=orders.length?orders.slice().reverse().map(o=>`<div class="order"><b>${esc(o.reference||'Order request')}</b> · ${esc(o.customer?.customerName||'Customer')}<br><span class="muted">${esc(o.customer?.phone||'')} · ${esc(o.customer?.location||'')}</span><br>${(o.items||[]).map(i=>`${esc(i.product||'Product')} × ${i.qty}`).join(', ')}<br><span class="status">${esc(o.status||'Pending')}</span></div>`).join(''):'No order requests saved in this browser.';}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;$('productId').value=p.id;$('name').value=p.name||'';$('category').value=p.category;$('ingredient').value=p.ingredient||'';$('description').value=p.description||'';$('manufacturerPrice').value=p.manufacturerPrice??'';$('sellingPrice').value=p.sellingPrice??p.price??'';$('stock').value=p.stock||'Pending verification';$('image').value=p.image||'';$('formHeading').textContent='Edit: '+p.name;window.scrollTo({top:0,behavior:'smooth'});}
-$('productForm').addEventListener('submit',e=>{e.preventDefault();const id=Number($('productId').value);if(!id){alert('Select a product from the catalogue first.');return;}const p=products.find(x=>x.id===id);overrides[String(id)]={...overrides[String(id)],name:$('name').value.trim(),category:$('category').value,ingredient:$('ingredient').value.trim(),description:$('description').value.trim(),manufacturerPrice:$('manufacturerPrice').value===''?null:Number($('manufacturerPrice').value),sellingPrice:$('sellingPrice').value===''?null:Number($('sellingPrice').value),stock:$('stock').value,image:$('image').value.trim()||p.image};save();$('formHeading').textContent='Product saved';alert('Saved in this browser. Refresh the customer website to see the changes.');});
-$('resetForm').onclick=()=>{$('productForm').reset();$('productId').value='';$('formHeading').textContent='Edit catalogue product';};$('filter').addEventListener('input',render);
+
+const categories = [
+  ['pain-relief','Pain relief'],
+  ['antibiotics','Antibiotics'],
+  ['vitamins','Vitamins & supplements'],
+  ['cold-and-flu','Cold & flu'],
+  ['digestive-health','Digestive health'],
+  ['skin-care','Skin care'],
+  ['mother-and-baby','Mother & baby'],
+  ['first-aid','First aid']
+];
+
+const $ = id => document.getElementById(id);
+
+const money = n =>
+  n === null || n === '' || n === undefined
+    ? 'Pending'
+    : 'UGX ' + Number(n).toLocaleString('en-UG');
+
+let base = [];
+let overrides = {};
+let deletedProductIds = [];
+
+try {
+  base = JSON.parse(
+    localStorage.getItem('ledosBaseCatalogue') || '[]'
+  );
+} catch(e) {
+  base = [];
+}
+
+try {
+  overrides = JSON.parse(
+    localStorage.getItem('ledosProductOverrides') || '{}'
+  );
+} catch(e) {
+  overrides = {};
+}
+
+try {
+  deletedProductIds = JSON.parse(
+    localStorage.getItem('ledosDeletedProducts') || '[]'
+  ).map(String);
+} catch(e) {
+  deletedProductIds = [];
+}
+
+let products = base
+  .filter(p => !deletedProductIds.includes(String(p.id)))
+  .map(p => ({
+    ...p,
+    ...(overrides[String(p.id)] || {})
+  }));
+
+$('category').innerHTML = categories
+  .map(c => `<option value="${c[0]}">${c[1]}</option>`)
+  .join('');
+
+
+function save() {
+
+  localStorage.setItem(
+    'ledosProductOverrides',
+    JSON.stringify(overrides)
+  );
+
+  localStorage.setItem(
+    'ledosDeletedProducts',
+    JSON.stringify(deletedProductIds)
+  );
+
+  products = base
+    .filter(p => !deletedProductIds.includes(String(p.id)))
+    .map(p => ({
+      ...p,
+      ...(overrides[String(p.id)] || {})
+    }));
+
+  render();
+}
+
+
+function render() {
+
+  const q = $('filter').value.toLowerCase();
+
+  const shown = products.filter(p =>
+    [p.name, p.ingredient, p.category]
+      .join(' ')
+      .toLowerCase()
+      .includes(q)
+  );
+
+  $('totalProducts').textContent = products.length;
+  $('totalCategories').textContent = categories.length;
+
+  let orders = [];
+
+  try {
+    orders = JSON.parse(
+      localStorage.getItem('ledosOrders') || '[]'
+    );
+  } catch(e) {}
+
+  $('totalOrders').textContent = orders.length;
+
+  $('productRows').innerHTML = shown.map(p => `
+    <tr>
+      <td>${esc(p.name)}</td>
+
+      <td>
+        ${esc((categories.find(c => c[0] === p.category) || [])[1] || p.category)}
+      </td>
+
+      <td>${money(p.manufacturerPrice)}</td>
+
+      <td>${money(p.sellingPrice ?? p.price)}</td>
+
+      <td>${esc(p.stock || 'Pending verification')}</td>
+
+      <td>
+        <button class="btn secondary"
+          onclick="editProduct(${Number(p.id)})">
+          Edit
+        </button>
+
+        <button class="btn danger"
+          onclick="deleteProduct(${Number(p.id)})">
+          Delete
+        </button>
+      </td>
+    </tr>
+  `).join('');
+
+  $('ordersList').innerHTML = orders.length
+    ? orders.slice().reverse().map(o => `
+      <div class="order">
+        <b>${esc(o.reference || 'Order request')}</b>
+        · ${esc(o.customer?.customerName || 'Customer')}
+        <br>
+
+        <span class="muted">
+          ${esc(o.customer?.phone || '')}
+          · ${esc(o.customer?.location || '')}
+        </span>
+
+        <br>
+
+        ${(o.items || []).map(i =>
+          `${esc(i.product || 'Product')} × ${i.qty}`
+        ).join(', ')}
+
+        <br>
+
+        <span class="status">
+          ${esc(o.status || 'Pending')}
+        </span>
+      </div>
+    `).join('')
+    : 'No order requests saved in this browser.';
+}
+
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[c]));
+}
+
+
+function editProduct(id) {
+
+  const p = products.find(x => String(x.id) === String(id));
+
+  if (!p) return;
+
+  $('productId').value = p.id;
+  $('name').value = p.name || '';
+  $('category').value = p.category;
+  $('ingredient').value = p.ingredient || '';
+  $('description').value = p.description || '';
+  $('manufacturerPrice').value = p.manufacturerPrice ?? '';
+  $('sellingPrice').value = p.sellingPrice ?? p.price ?? '';
+  $('stock').value = p.stock || 'Pending verification';
+  $('image').value = p.image || '';
+
+  $('formHeading').textContent = 'Edit: ' + p.name;
+
+  window.scrollTo({
+    top:0,
+    behavior:'smooth'
+  });
+}
+
+
+function deleteProduct(id) {
+
+  const product = products.find(
+    p => String(p.id) === String(id)
+  );
+
+  if (!product) return;
+
+  const confirmed = confirm(
+    `Are you sure you want to delete ${product.name} from the catalogue?`
+  );
+
+  if (!confirmed) return;
+
+  deletedProductIds.push(String(id));
+
+  if (String($('productId').value) === String(id)) {
+    $('resetForm').click();
+  }
+
+  save();
+
+  alert(product.name + ' has been removed from the catalogue.');
+}
+
+
+$('productForm').addEventListener('submit', e => {
+
+  e.preventDefault();
+
+  const id = Number($('productId').value);
+
+  if (!id) {
+    alert('Select a product from the catalogue first.');
+    return;
+  }
+
+  const p = products.find(x => x.id === id);
+
+  if (!p) return;
+
+  overrides[String(id)] = {
+    ...overrides[String(id)],
+
+    name:$('name').value.trim(),
+    category:$('category').value,
+    ingredient:$('ingredient').value.trim(),
+    description:$('description').value.trim(),
+
+    manufacturerPrice:
+      $('manufacturerPrice').value === ''
+        ? null
+        : Number($('manufacturerPrice').value),
+
+    sellingPrice:
+      $('sellingPrice').value === ''
+        ? null
+        : Number($('sellingPrice').value),
+
+    stock:$('stock').value,
+    image:$('image').value.trim() || p.image
+  };
+
+  save();
+
+  $('formHeading').textContent = 'Product saved';
+
+  alert(
+    'Product changes saved in this browser. Refresh the customer website to see the changes.'
+  );
+});
+
+
+$('resetForm').onclick = () => {
+
+  $('productForm').reset();
+  $('productId').value = '';
+  $('formHeading').textContent = 'Edit catalogue product';
+
+};
+
+
+$('filter').addEventListener('input', render);
+
 render();
-if(!base.length){$('productRows').innerHTML='<tr><td colspan="6">Open index.html in this same browser once, then return to admin.html and refresh. The shop catalogue will be loaded here.</td></tr>';}
-</script></body></html>
+
+
+if (!base.length) {
+
+  $('productRows').innerHTML = `
+    <tr>
+      <td colspan="6">
+        Open index.html in this same browser once, then return to
+        admin.html and refresh. The shop catalogue will be loaded here.
+      </td>
+    </tr>
+  `;
+
+}
+
+</script>
+
+</body>
+  </html>
+    
