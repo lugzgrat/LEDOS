@@ -1,16 +1,6 @@
 // LEDOS MEDICAL CENTRE LIMITED
 // Storefront catalogue and shopping cart
 const API_URL = "https://ledos-pharmacy-api.lugemdeogratius.workers.dev";
-const categories = [
-  { id: "pain-relief", name: "Pain relief", desc: "Pain and fever relief", icon: "💊" },
-  { id: "antibiotics", name: "Antibiotics", desc: "Prescription medicines", icon: "🧪" },
-  { id: "vitamins", name: "Vitamins & supplements", desc: "Vitamins and nutritional products", icon: "🍊" },
-  { id: "cold-and-flu", name: "Cold & flu", desc: "Cold, cough and flu care", icon: "🤧" },
-  { id: "digestive-health", name: "Digestive health", desc: "Digestive and hydration products", icon: "🌿" },
-  { id: "skin-care", name: "Skin care", desc: "Skin treatments and skin care", icon: "🧴" },
-  { id: "mother-and-baby", name: "Mother & baby", desc: "Mother and baby care products", icon: "🍼" },
-  { id: "first-aid", name: "First aid", desc: "First aid and wound care", icon: "➕" }
-];
 
 // Format: category|product name|active ingredient|prescription required
 const productRows = `
