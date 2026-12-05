@@ -1,7 +1,5 @@
 // LEDOS MEDICAL CENTRE LIMITED
 // Storefront catalogue and shopping cart
-const API_URL = "https://ledos-pharmacy-api.lugemdeogratius.workers.dev";
-
 // Format: category|product name|active ingredient|prescription required
 const productRows = `
 pain-relief|Paracetamol tablets|Paracetamol|no
