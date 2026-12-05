@@ -1,6 +1,6 @@
 // LEDOS MEDICAL CENTRE LIMITED
 // Storefront catalogue and shopping cart
-
+const API_URL = "https://ledos-pharmacy-api.lugemdeogratius.workers.dev";
 const categories = [
   { id: "pain-relief", name: "Pain relief", desc: "Pain and fever relief", icon: "💊" },
   { id: "antibiotics", name: "Antibiotics", desc: "Prescription medicines", icon: "🧪" },
