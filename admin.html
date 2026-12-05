@@ -87,16 +87,11 @@ th { background:#f4f8f5; }
 .muted { color:var(--muted);font-size:12px; }
 .orders { margin-top:18px; }
 .order { border-bottom:1px solid var(--line);padding:12px 0; }
-.status { font-weight:bold;color:#805b12; }
 .notice {
   background:#fff4d8;border:1px solid #ead8a8;
   border-radius:10px;padding:14px;
   line-height:1.5;color:#6b501b;
 }
-#loginPanel {
-  max-width:430px;margin:55px auto;
-}
-#dashboard { display:none; }
 #message { margin:12px 0;color:var(--green);font-weight:bold; }
 @media(max-width:850px) {
   .layout,.stats { grid-template-columns:1fr; }
@@ -117,27 +112,12 @@ th { background:#f4f8f5; }
 
 <main class="wrap">
 
-<section id="loginPanel" class="panel">
-  <h1>Administrator login</h1>
-  <p class="muted">Sign in using your assigned administrator password.</p>
-
-  <form id="loginForm">
-    <label class="field">
-      Administrator password
-      <input id="password" type="password" required autocomplete="current-password">
-    </label>
-    <button class="btn" type="submit">Sign in</button>
-  </form>
-  <div id="loginMessage"></div>
-</section>
-
-<section id="dashboard">
-
 <h1>Pharmacy administration</h1>
 
 <p class="notice">
-  Changes are saved to the shared LEDOS online database.
-  Your permissions depend on your administrator account.
+  Welcome to the LEDOS administration dashboard.
+  Changes are saved in this browser using local storage.
+  They are not automatically synchronized with other devices.
 </p>
 
 <div class="stats">
@@ -159,7 +139,6 @@ th { background:#f4f8f5; }
 
 <section class="panel">
   <h2 id="formHeading">Edit catalogue product</h2>
-  <p class="muted" id="permissionText"></p>
 
   <form id="productForm">
     <input type="hidden" id="productId">
@@ -184,17 +163,15 @@ th { background:#f4f8f5; }
       <textarea id="description" rows="3"></textarea>
     </label>
 
-    <div id="ownerFields">
-      <label class="field">
-        Manufacturer price (UGX)
-        <input id="manufacturerPrice" type="number" min="0">
-      </label>
+    <label class="field">
+      Manufacturer price (UGX)
+      <input id="manufacturerPrice" type="number" min="0">
+    </label>
 
-      <label class="field">
-        Packaging image path
-        <input id="image" placeholder="images/category/product.jpg">
-      </label>
-    </div>
+    <label class="field">
+      Packaging image URL or path
+      <input id="image" placeholder="images/category/product.jpg">
+    </label>
 
     <label class="field">
       LEDOS selling price (UGX)
@@ -210,6 +187,14 @@ th { background:#f4f8f5; }
       </select>
     </label>
 
+    <label class="field">
+      Prescription required?
+      <select id="prescription">
+        <option value="false">No</option>
+        <option value="true">Yes</option>
+      </select>
+    </label>
+
     <div class="actions">
       <button class="btn" type="submit">Save changes</button>
       <button class="btn secondary" type="button" id="resetForm">Clear form</button>
@@ -222,7 +207,8 @@ th { background:#f4f8f5; }
 
   <label class="field">
     Filter products
-    <input id="filter" type="search" placeholder="Search name, ingredient or category">
+    <input id="filter" type="search"
+      placeholder="Search name, ingredient or category">
   </label>
 
   <div class="actions">
@@ -240,7 +226,7 @@ th { background:#f4f8f5; }
         <tr>
           <th>Product</th>
           <th>Category</th>
-          <th id="manufacturerHeading">Manufacturer</th>
+          <th>Manufacturer</th>
           <th>Selling price</th>
           <th>Stock</th>
           <th>Action</th>
@@ -256,21 +242,16 @@ th { background:#f4f8f5; }
 
 <section class="panel orders">
   <h2>Customer order requests</h2>
-  <div id="ordersList" class="muted">Loading orders...</div>
+  <div id="ordersList" class="muted">
+    No locally saved orders found.
+  </div>
 </section>
-
-<div class="actions">
-  <button class="btn danger" id="logoutButton" type="button">Log out</button>
-</div>
 
 <div id="message"></div>
 
-</section>
 </main>
 
 <script>
-const API = "https://ledos-pharmacy-api.lugemdeogratius.workers.dev";
-
 const categories = [
   ['pain-relief','Pain relief'],
   ['antibiotics','Antibiotics'],
@@ -283,11 +264,6 @@ const categories = [
 ];
 
 const $ = id => document.getElementById(id);
-
-let token = sessionStorage.getItem("ledosAdminToken") || "";
-let role = sessionStorage.getItem("ledosAdminRole") || "";
-let products = [];
-let orders = [];
 
 const money = value =>
   value === null || value === undefined || value === ""
@@ -304,94 +280,69 @@ function esc(value) {
   })[c]);
 }
 
-async function api(path, options = {}) {
-  const headers = {
-    "Content-Type":"application/json",
-    ...(options.headers || {})
-  };
-
-  if (token) headers.Authorization = "Bearer " + token;
-
-  const response = await fetch(API + path, {
-    ...options,
-    headers
-  });
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(data.error || "Request failed");
-  }
-
-  return data;
-}
+let products = [];
+let orders = [];
 
 $("category").innerHTML = categories
   .map(c => `<option value="${c[0]}">${c[1]}</option>`)
   .join("");
 
+function getStored(key, fallback) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key));
+    return value ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveProducts() {
+  localStorage.setItem(
+    "ledosBaseCatalogue",
+    JSON.stringify(products)
+  );
+
+  const overrides = {};
+
+  products.forEach(product => {
+    if (product.id <= 80) {
+      overrides[String(product.id)] = {
+        ...product
+      };
+    }
+  });
+
+  localStorage.setItem(
+    "ledosProductOverrides",
+    JSON.stringify(overrides)
+  );
+
+  localStorage.setItem(
+    "ledosExtraProducts",
+    JSON.stringify(products.filter(p => p.id > 80))
+  );
+}
+
+function loadProducts() {
+  products = getStored("ledosBaseCatalogue", []);
+
+  const extras = getStored("ledosExtraProducts", []);
+  const deleted = getStored("ledosDeletedProducts", []).map(String);
+
+  products = [
+    ...products.filter(p => !deleted.includes(String(p.id))),
+    ...extras.filter(p => !deleted.includes(String(p.id)))
+  ];
+
+  products = products.filter((p, index, arr) =>
+    arr.findIndex(x => String(x.id) === String(p.id)) === index
+  );
+
+  render();
+}
+
 function showMessage(message) {
   $("message").textContent = message;
-}
-
-async function login(event) {
-  event.preventDefault();
-  $("loginMessage").textContent = "Signing in...";
-
-  try {
-    const result = await api("/login", {
-      method:"POST",
-      body:JSON.stringify({
-        password:$("password").value
-      })
-    });
-
-    token = result.token;
-    role = result.role;
-
-    sessionStorage.setItem("ledosAdminToken",token);
-    sessionStorage.setItem("ledosAdminRole",role);
-
-    $("password").value = "";
-    $("loginPanel").style.display = "none";
-    $("dashboard").style.display = "block";
-
-    applyPermissions();
-    await loadData();
-
-  } catch(error) {
-    $("loginMessage").textContent = error.message;
-  }
-}
-
-function applyPermissions() {
-  const owner = role === "owner";
-
-  $("ownerFields").style.display = owner ? "block" : "none";
-  $("manufacturerHeading").style.display = owner ? "" : "none";
-  $("newProduct").style.display = owner ? "inline-block" : "none";
-
-  $("permissionText").textContent = owner
-    ? "Owner account: full product management and deletion."
-    : "Staff account: you can update selling prices and stock only.";
-
-  $("formHeading").textContent = owner
-    ? "Edit catalogue product"
-    : "Update selling price and stock";
-}
-
-async function loadData() {
-  try {
-    products = await api(
-      role === "owner" ? "/admin/products" : "/products"
-    );
-
-    orders = await api("/orders");
-
-    render();
-  } catch(error) {
-    showMessage(error.message);
-  }
 }
 
 function render() {
@@ -409,17 +360,25 @@ function render() {
     <tr>
       <td>${esc(p.name)}</td>
       <td>${esc((categories.find(c => c[0] === p.category) || [])[1] || p.category)}</td>
-      ${role === "owner" ? `<td>${money(p.manufacturerPrice)}</td>` : ""}
+      <td>${money(p.manufacturerPrice)}</td>
       <td>${money(p.sellingPrice ?? p.price)}</td>
       <td>${esc(p.stock || "Pending verification")}</td>
       <td>
-        <button class="btn secondary" onclick="editProduct(${Number(p.id)})">Edit</button>
-        ${role === "owner"
-          ? `<button class="btn danger" onclick="deleteProduct(${Number(p.id)})">Delete</button>`
-          : ""}
+        <button class="btn secondary"
+          onclick="editProduct(${Number(p.id)})">Edit</button>
+        <button class="btn danger"
+          onclick="deleteProduct(${Number(p.id)})">Delete</button>
       </td>
     </tr>
   `).join("") || `<tr><td colspan="6">No products found.</td></tr>`;
+
+  renderOrders();
+}
+
+function renderOrders() {
+  orders = getStored("ledosOrders", []);
+
+  $("totalOrders").textContent = orders.length;
 
   $("ordersList").innerHTML = orders.length
     ? orders.map(o => `
@@ -436,10 +395,10 @@ function render() {
           `${esc(i.product || "Product")} × ${esc(i.qty)}`
         ).join(", ")}
         <br>
-        <span class="status">${esc(o.status || "Pending")}</span>
+        <b>${esc(o.status || "Pending")}</b>
       </div>
     `).join("")
-    : "No customer orders received yet.";
+    : "No locally saved orders found.";
 }
 
 function editProduct(id) {
@@ -451,13 +410,11 @@ function editProduct(id) {
   $("category").value = p.category || "pain-relief";
   $("ingredient").value = p.ingredient || "";
   $("description").value = p.description || "";
+  $("manufacturerPrice").value = p.manufacturerPrice ?? "";
   $("sellingPrice").value = p.sellingPrice ?? p.price ?? "";
+  $("image").value = p.image || "";
   $("stock").value = p.stock || "Pending verification";
-
-  if (role === "owner") {
-    $("manufacturerPrice").value = p.manufacturerPrice ?? "";
-    $("image").value = p.image || "";
-  }
+  $("prescription").value = String(Boolean(p.prescription));
 
   $("formHeading").textContent = "Editing: " + p.name;
   window.scrollTo({top:0,behavior:"smooth"});
@@ -466,153 +423,104 @@ function editProduct(id) {
 function clearForm() {
   $("productForm").reset();
   $("productId").value = "";
-  $("formHeading").textContent = role === "owner"
-    ? "Edit catalogue product"
-    : "Update selling price and stock";
+  $("formHeading").textContent = "Add or edit catalogue product";
 }
 
-$("productForm").addEventListener("submit", async event => {
+$("productForm").addEventListener("submit", event => {
   event.preventDefault();
 
   const id = $("productId").value;
 
-  if (!id) {
-    showMessage("Select an existing product first.");
-    return;
-  }
+  const data = {
+    name:$("name").value.trim(),
+    category:$("category").value,
+    ingredient:$("ingredient").value.trim(),
+    description:$("description").value.trim(),
+    manufacturerPrice:$("manufacturerPrice").value === ""
+      ? null : Number($("manufacturerPrice").value),
+    sellingPrice:$("sellingPrice").value === ""
+      ? null : Number($("sellingPrice").value),
+    stock:$("stock").value,
+    prescription:$("prescription").value === "true",
+    image:$("image").value.trim()
+  };
 
-  const payload = role === "owner"
-    ? {
-        name:$("name").value.trim(),
-        category:$("category").value,
-        ingredient:$("ingredient").value.trim(),
-        description:$("description").value.trim(),
-        manufacturerPrice:$("manufacturerPrice").value === ""
-          ? null : Number($("manufacturerPrice").value),
-        sellingPrice:$("sellingPrice").value === ""
-          ? null : Number($("sellingPrice").value),
-        stock:$("stock").value,
-        image:$("image").value.trim()
-      }
-    : {
-        sellingPrice:$("sellingPrice").value === ""
-          ? null : Number($("sellingPrice").value),
-        stock:$("stock").value
-      };
+  if (id) {
+    const index = products.findIndex(p => String(p.id) === String(id));
 
-  try {
-    await api("/products/" + id, {
-      method:"PUT",
-      body:JSON.stringify(payload)
-    });
+    if (index === -1) return;
+
+    products[index] = {
+      ...products[index],
+      ...data
+    };
 
     showMessage("Product updated successfully.");
-    clearForm();
-    await loadData();
 
-  } catch(error) {
-    showMessage(error.message);
-  }
-});
+  } else {
+    const nextId = Math.max(80, ...products.map(p => Number(p.id) || 0)) + 1;
 
-async function deleteProduct(id) {
-  if (role !== "owner") return;
-
-  const p = products.find(x => Number(x.id) === Number(id));
-  if (!p) return;
-
-  if (!confirm("Delete " + p.name + " permanently from the shared catalogue?")) {
-    return;
-  }
-
-  try {
-    await api("/products/" + id, {method:"DELETE"});
-    showMessage(p.name + " deleted.");
-    clearForm();
-    await loadData();
-  } catch(error) {
-    showMessage(error.message);
-  }
-}
-
-$("newProduct").addEventListener("click", async () => {
-  if (role !== "owner") return;
-
-  const name = prompt("Enter the product name:");
-  if (!name || !name.trim()) return;
-
-  const category = prompt(
-    "Enter category ID:\n" + categories.map(c => c[0]).join(", "),
-    "pain-relief"
-  );
-
-  if (!categories.some(c => c[0] === category)) {
-    alert("Invalid category.");
-    return;
-  }
-
-  try {
-    await api("/products", {
-      method:"POST",
-      body:JSON.stringify({
-        name:name.trim(),
-        category,
-        price:0,
-        stock:"Pending verification"
-      })
+    products.push({
+      id:nextId,
+      ...data,
+      price:null,
+      priceLabel:"Price pending verification"
     });
 
-    showMessage("New product added.");
-    await loadData();
-  } catch(error) {
-    showMessage(error.message);
+    showMessage("New product added successfully.");
   }
+
+  saveProducts();
+  clearForm();
+  render();
+});
+
+function deleteProduct(id) {
+  const product = products.find(p => Number(p.id) === Number(id));
+  if (!product) return;
+
+  if (!confirm("Delete " + product.name + " permanently from this browser's catalogue?")) {
+    return;
+  }
+
+  products = products.filter(p => Number(p.id) !== Number(id));
+
+  const deleted = getStored("ledosDeletedProducts", []).map(String);
+
+  if (!deleted.includes(String(id)) && Number(id) <= 80) {
+    deleted.push(String(id));
+  }
+
+  localStorage.setItem(
+    "ledosDeletedProducts",
+    JSON.stringify(deleted)
+  );
+
+  saveProducts();
+  clearForm();
+  render();
+
+  showMessage(product.name + " deleted.");
+}
+
+$("newProduct").addEventListener("click", () => {
+  clearForm();
+  $("formHeading").textContent = "Add new product";
+  window.scrollTo({top:0,behavior:"smooth"});
 });
 
 $("resetForm").addEventListener("click", clearForm);
+
 $("filter").addEventListener("input", render);
-$("refreshProducts").addEventListener("click", loadData);
 
-$("logoutButton").addEventListener("click", async () => {
-  try {
-    await api("/logout",{method:"POST"});
-  } catch(error) {}
-
-  sessionStorage.removeItem("ledosAdminToken");
-  sessionStorage.removeItem("ledosAdminRole");
-
-  token = "";
-  role = "";
-  products = [];
-  orders = [];
-
-  $("dashboard").style.display = "none";
-  $("loginPanel").style.display = "block";
-  $("loginMessage").textContent = "You have logged out.";
+$("refreshProducts").addEventListener("click", () => {
+  loadProducts();
+  showMessage("Catalogue refreshed.");
 });
 
-$("loginForm").addEventListener("submit", login);
-
-async function start() {
-  if (!token) return;
-
-  try {
-    const result = await api("/me");
-    role = result.role;
-    sessionStorage.setItem("ledosAdminRole",role);
-
-    $("loginPanel").style.display = "none";
-    $("dashboard").style.display = "block";
-
-    applyPermissions();
-    await loadData();
-
-  } catch(error) {
-    sessionStorage.removeItem("ledosAdminToken");
-    sessionStorage.removeItem("ledosAdminRole");
-    token = "";
-    role = "";
-  }
+function start() {
+  orders = getStored("ledosOrders", []);
+  loadProducts();
 }
 
 start();
